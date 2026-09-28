@@ -117,8 +117,8 @@ def main() -> None:
     _, predicted_parts = latent_alignment_loss(
         predicted_latent,
         cosmos_target,
-        config["loss"]["latent_l1"],
-        config["loss"]["latent_cosine"],
+        1.0,
+        1.0,
     )
     context_path = output_dir / "context_frames_01_14.mp4"
     target_path = output_dir / "ground_truth_frame_15.png"
