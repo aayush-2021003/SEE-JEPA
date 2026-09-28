@@ -1,0 +1,27 @@
+# Credentials and machine-local configuration
+.env
+*.env
+!.env.example
+.netrc
+
+# Downloaded code, data, checkpoints and experiment artifacts
+deps/
+data/
+checkpoints/
+outputs/
+logs/
+wandb/
+*.pt
+*.pth
+*.mp4
+*.tar
+*.tar.gz
+
+# Python and editor artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+*.egg-info/

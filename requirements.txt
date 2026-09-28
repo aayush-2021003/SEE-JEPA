@@ -1,0 +1,17 @@
+# Install CUDA-matched torch and torchvision separately before this file.
+numpy
+PyYAML
+av
+einops
+timm
+Pillow
+imageio
+imageio-ffmpeg
+matplotlib
+tqdm
+requests
+wandb
+huggingface_hub
+lpips
+mediapy
+cosmos-tokenizer @ git+https://github.com/NVIDIA/Cosmos-Tokenizer.git@3584ae752ce8ebdbe06a420bf60d7513c0e878cc
