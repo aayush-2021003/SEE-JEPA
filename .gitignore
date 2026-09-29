@@ -14,6 +14,7 @@ wandb/
 *.pt
 *.pth
 *.mp4
+!docs/videos/*.mp4
 *.tar
 *.tar.gz
 

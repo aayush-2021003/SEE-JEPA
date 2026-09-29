@@ -8,13 +8,17 @@ Cosmos-CI decoder then renders frame 15. The true frame and true-future JEPA
 features never enter the causal prediction path. Only the adapter is trained.
 
 This repository contains the independently executable single-frame
-latent-readout experiments and their linear control. It does **not** include
-any video dataset, upstream model code/weights, latent caches, trained
-weights, or access tokens. Use only videos and models for which you have
-permission, and report the dataset provenance and split construction in any
-paper or model card. See the accompanying paper for research context; the
-table below transcribes its reported numbers rather than presenting a new
-evaluation performed by this README update.
+latent-readout experiments and their linear control. It includes the
+[paper](docs/paper/SEE-JEPA_Paper.pdf),
+[supplementary material](docs/paper/SEE-JEPA_Supplementary_Material.pdf), and
+[21 selected qualitative inference videos](docs/videos/README.md). These
+selected exports are not the training or evaluation dataset. The repository
+does **not** include the raw video corpus, upstream model code/weights,
+latent caches, trained weights, or access tokens. Use only videos and models
+for which you have permission, and report the dataset provenance and split
+construction in any paper or model card. The table below transcribes the
+paper's reported numbers rather than presenting a new evaluation performed
+by this README update.
 
 **Submission anonymity:** this README links to named GitHub and Hugging Face
 accounts. Do not use this repository URL as a blinded-submission artifact;
@@ -52,15 +56,15 @@ MSE in the Cosmos latent space, not the weighted training objective.
 
 | Readout | LPIPS ↓ | PSNR (dB) ↑ | RGB MSE ↓ | Latent MSE ↓ |
 |---|---:|---:|---:|---:|
-| Predicted JEPA → adapter, latent MSE | 0.675 | **17.96** | **0.0204** | **3.805** |
-| + RGB MSE + AlexNet-LPIPS | **0.405** | 17.88 | 0.0207 | 3.955 |
-| + RGB MSE + VGG-LPIPS, MSE anchor | 0.476 | 17.92 | 0.0205 | 4.067 |
-| Cosmos encode/decode of **true frame 15** (reference only) | 0.020 | 36.48 | 0.0003 | — |
+| Linear readout, latent MSE | 0.740 | 17.07 | 0.02346 | 4.114 |
+| Predicted JEPA → adapter, latent MSE | 0.675 | **17.96** | **0.02036** | **3.805** |
+| + RGB MSE + AlexNet-LPIPS | **0.405** | 17.88 | 0.02075 | 3.955 |
+| + RGB MSE + VGG-LPIPS, MSE anchor | 0.476 | 17.92 | 0.02046 | 4.067 |
+| Cosmos encode/decode of **true frame 15** (reference only) | 0.020 | 36.48 | 0.000295 | — |
 
 The Cosmos row is **not a forecasting baseline**: it has the target image.
-The draft's persistence and linear-readout scores were placeholders; they
-are intentionally **not** reproduced as measured results here. Train and
-evaluate the linear control below before adding its numbers to a paper.
+The linear row is the measured forecasting baseline on the same held-out
+test set; the paper does not report a persistence row.
 The AlexNet image-loss continuation lowers LPIPS by about 40% relative to
 latent-MSE training, while PSNR and RGB MSE remain close; it also worsens
 latent MSE slightly. This is an objective-dependent readout trade-off,
