@@ -11,6 +11,7 @@ This repository contains the independently executable single-frame
 latent-readout experiments and their linear control. It includes the
 [paper](docs/paper/SEE-JEPA_Paper.pdf),
 [supplementary material](docs/paper/SEE-JEPA_Supplementary_Material.pdf), and
+[21 seven-panel inference images](docs/inference_images/README.md), along with
 [21 selected qualitative inference videos](docs/videos/README.md). These
 selected exports are not the training or evaluation dataset. The repository
 does **not** include the raw video corpus, upstream model code/weights,
