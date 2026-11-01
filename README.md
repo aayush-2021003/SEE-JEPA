@@ -21,6 +21,9 @@ construction in any paper or model card. The table below transcribes the
 paper's reported numbers rather than presenting a new evaluation performed
 by this README update.
 
+For a separate RGB-only post-processing pilot on the supplied inference
+strips, see the [super-resolution experiment guide](docs/SR_EXPERIMENT.md).
+
 **Submission anonymity:** this README links to named GitHub and Hugging Face
 accounts. Do not use this repository URL as a blinded-submission artifact;
 prepare a separately anonymized, rights-cleared snapshot if required by the
