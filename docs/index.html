@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10232b">
+    <meta name="description" content="SEE-JEPA probes what visual information can be recovered from predicted V-JEPA 2.1 features using a frozen Cosmos image decoder and a learned readout.">
+    <title>SEE-JEPA — Seeing Predicted Future Frames</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="site.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="#top" aria-label="SEE-JEPA home"><span class="brand-symbol" aria-hidden="true">S<span>·</span>J</span><span>SEE-JEPA</span></a>
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#approach">Approach</a>
+          <a href="#results">Results</a>
+          <a href="#examples">Examples</a>
+          <a href="#resources">Resources</a>
+        </nav>
+        <a class="nav-code" href="https://github.com/aayush-2021003/SEE-JEPA" target="_blank" rel="noopener noreferrer">View code</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> A visual probe for predicted world-model features</p>
+          <h1 id="hero-title">What does a world model <em>see</em> in its predicted future?</h1>
+          <p class="hero-lede">SEE-JEPA tests whether predicted V-JEPA 2.1 features can be read out as a future RGB frame. A lightweight adapter maps a frozen prediction into the latent space of a frozen Cosmos image decoder.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="paper/SEE-JEPA_Paper.pdf" target="_blank" rel="noopener noreferrer">Read the paper</a>
+            <a class="button button-ghost" href="#examples">Explore examples</a>
+          </div>
+          <p class="hero-note">Only the adapter is trained. The future frame does not enter the inference path.</p>
+        </div>
+        <figure class="hero-figure">
+          <div class="hero-image-wrap"><img src="figures/inference_six_panels.png" alt="Six-panel future-frame comparison: observed context, true frame, target-informed Cosmos reconstruction, and three predicted-feature readouts." fetchpriority="high"></div>
+          <figcaption><span>01 / Qualitative readout</span> Context, ground truth, codec reference, and three readout objectives on the same frame-15 example.</figcaption>
+        </figure>
+      </section>
+
+      <div class="stats-wrap">
+        <div class="shell stats-grid" aria-label="Study at a glance">
+          <div class="stat"><strong>75,000</strong><span>video clips</span></div>
+          <div class="stat"><strong>7,500</strong><span>held-out test clips</span></div>
+          <div class="stat"><strong>1 frame</strong><span>decoded from a prediction</span></div>
+          <div class="stat"><strong>40%</strong><span>lower LPIPS after AlexNet image-loss fine-tuning</span></div>
+        </div>
+      </div>
+
+      <section class="section shell intro" aria-labelledby="question-title">
+        <div class="section-kicker">The question</div>
+        <div>
+          <h2 id="question-title">Predictions live in feature space. What survives when we render them?</h2>
+          <p>Joint-embedding world models predict representations rather than pixels. SEE-JEPA treats reconstruction as a controlled probe: the same frozen V-JEPA prediction is decoded through readouts trained with different objectives, making the change in visible appearance measurable.</p>
+          <p class="subtle">This is a visual readout study, not a new world model or a claim that any one rendering uniquely reveals the latent representation.</p>
+        </div>
+      </section>
+
+      <section class="section section-tinted" id="approach" aria-labelledby="approach-title">
+        <div class="shell">
+          <div class="section-heading">
+            <div><p class="section-kicker">Approach</p><h2 id="approach-title">One prediction, multiple ways to read it.</h2></div>
+            <p>Observed frames 1–14 feed the frozen V-JEPA 2.1 predictor. The adapter maps its future tubelet into a Cosmos latent, and the frozen decoder renders frame 15.</p>
+          </div>
+          <div class="steps">
+            <article class="step"><span class="step-index">01</span><h3>Predict features</h3><p>V-JEPA 2.1 predicts a future representation from observed context alone.</p></article>
+            <article class="step"><span class="step-index">02</span><h3>Learn the readout</h3><p>A linear baseline and a residual adapter map predicted features into Cosmos image latents.</p></article>
+            <article class="step"><span class="step-index">03</span><h3>Decode one frame</h3><p>A frozen Cosmos decoder produces frame 15. Training targets never enter this causal path at inference.</p></article>
+          </div>
+          <figure class="architecture">
+            <a href="figures/architecture_diagram_exact.png" target="_blank" rel="noopener noreferrer" aria-label="Open architecture diagram at full size"><img src="figures/architecture_diagram_exact.png" alt="Architecture diagram separating the prediction and readout lane, train-only Cosmos supervision, and evaluation-only diagnostic lane." loading="lazy"></a>
+            <figcaption>Prediction, supervision, and diagnostic paths are separated. <a href="figures/architecture_diagram_exact.png" target="_blank" rel="noopener noreferrer">Open full-size diagram</a></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section shell" id="results" aria-labelledby="results-title">
+        <div class="section-heading">
+          <div><p class="section-kicker">Measured results</p><h2 id="results-title">The loss changes what becomes visible.</h2></div>
+          <p>Full held-out frame-15 test set, <strong>n = 7,500</strong>. LPIPS is evaluated with AlexNet for every row; lower is better except PSNR.</p>
+        </div>
+        <div class="results-layout">
+          <div class="table-scroll" role="region" aria-label="Test results table" tabindex="0">
+            <table>
+              <thead><tr><th scope="col">Readout</th><th scope="col">LPIPS ↓</th><th scope="col">PSNR ↑</th><th scope="col">RGB MSE ↓</th><th scope="col">Latent MSE ↓</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Linear readout</th><td>0.740</td><td>17.07</td><td>0.02346</td><td>4.114</td></tr>
+                <tr><th scope="row">Residual · latent MSE</th><td>0.675</td><td class="best">17.96</td><td class="best">0.02036</td><td class="best">3.805</td></tr>
+                <tr class="highlight-row"><th scope="row">+ RGB MSE + AlexNet-LPIPS</th><td class="best">0.405</td><td>17.88</td><td>0.02075</td><td>3.955</td></tr>
+                <tr><th scope="row">+ RGB MSE + VGG-LPIPS</th><td>0.476</td><td>17.92</td><td>0.02046</td><td>4.067</td></tr>
+                <tr class="reference-row"><th scope="row">Cosmos reconstruction <small>target-informed reference</small></th><td>0.020</td><td>36.48</td><td>0.000295</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="result-takeaway">
+            <span class="takeaway-label">Key observation</span>
+            <strong>0.675 <span>→</span> 0.405</strong>
+            <p>AlexNet image-loss fine-tuning reduces LPIPS by about 40% while PSNR remains near 18 dB. Latent MSE rises slightly: better perceptual similarity is not better latent alignment.</p>
+            <p class="fineprint">The Cosmos row sees the true target frame and is a codec reference, not a forecasting baseline.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section examples-section" id="examples" aria-labelledby="examples-title">
+        <div class="shell">
+          <div class="section-heading">
+            <div><p class="section-kicker">Qualitative gallery</p><h2 id="examples-title">Explore future-frame visualizations.</h2></div>
+            <p>Each strip uses the same seven-panel order: context, true frame, target-informed Cosmos reconstruction, linear baseline, latent-MSE readout, AlexNet image-loss readout, and VGG image-loss readout.</p>
+          </div>
+          <div class="viewer">
+            <div class="viewer-bar">
+              <div><span class="viewer-eyebrow">Selected test example</span><h3 id="sample-title">Example 01 of 21</h3></div>
+              <div class="viewer-controls"><label class="visually-hidden" for="sample-select">Choose an example</label><select id="sample-select" aria-label="Choose an example"></select><button type="button" id="previous-sample" aria-label="Previous example">Previous</button><button type="button" id="next-sample" aria-label="Next example">Next</button></div>
+            </div>
+            <div class="strip-scroll" tabindex="0" aria-label="Seven-panel comparison image; scroll horizontally if needed"><img id="sample-image" src="inference_images/example_s01.jpeg" alt="Seven-panel comparison for example 01: context, true frame, Cosmos reconstruction, linear readout, latent-MSE readout, AlexNet image-loss readout, VGG image-loss readout."></div>
+            <div class="viewer-footer"><span>Scroll sideways on smaller screens to inspect every panel.</span><a id="sample-full" href="inference_images/example_s01.jpeg" target="_blank" rel="noopener noreferrer">Open original image</a></div>
+          </div>
+          <div class="gallery-header"><h3>All 21 examples</h3><p>Choose a case to load its full seven-panel strip above.</p></div>
+          <div class="gallery-grid" id="gallery-grid" aria-label="All example images"></div>
+          <p class="gallery-disclaimer">These selected visualizations illustrate behavior; aggregate metrics come from the full 7,500-clip test set. Decoded details may be inaccurate.</p>
+        </div>
+      </section>
+
+      <section class="section shell resources" id="resources" aria-labelledby="resources-title">
+        <div class="section-heading"><div><p class="section-kicker">Open materials</p><h2 id="resources-title">Follow the experiment.</h2></div><p>Code, papers, checkpoints, and selected outputs are linked separately so each artifact is easy to find.</p></div>
+        <div class="resource-grid">
+          <a class="resource-card" href="https://github.com/aayush-2021003/SEE-JEPA" target="_blank" rel="noopener noreferrer"><span class="resource-tag">Source</span><h3>Code repository</h3><p>Configurations, training, caching, inference, and evaluation instructions.</p><span class="resource-url">github.com/aayush-2021003/SEE-JEPA</span></a>
+          <a class="resource-card" href="paper/SEE-JEPA_Paper.pdf" target="_blank" rel="noopener noreferrer"><span class="resource-tag">Paper</span><h3>Research paper PDF</h3><p>The research question, method, and full test-set results.</p><span class="resource-url">Open paper PDF</span></a>
+          <a class="resource-card" href="paper/SEE-JEPA_Supplementary_Material.pdf" target="_blank" rel="noopener noreferrer"><span class="resource-tag">Supplement</span><h3>Supplementary PDF</h3><p>Additional experiment details and qualitative comparisons.</p><span class="resource-url">Open supplementary PDF</span></a>
+          <a class="resource-card" href="https://github.com/aayush-2021003/SEE-JEPA/tree/main/docs/videos" target="_blank" rel="noopener noreferrer"><span class="resource-tag">Media</span><h3>Inference videos</h3><p>Selected clips showing the same qualitative readouts over time.</p><span class="resource-url">Browse video exports</span></a>
+        </div>
+        <div class="checkpoint-heading"><div><p class="section-kicker">Model weights</p><h3>Published adapter checkpoints</h3></div><p>These are adapter weights only. Frozen upstream V-JEPA and Cosmos assets must be obtained separately.</p></div>
+        <div class="checkpoint-grid">
+          <a href="https://huggingface.co/Aaypom/vjepa21-cosmos-ci-predicted-1frame-75k-drive-walk-mse-adapter/tree/main/checkpoints" target="_blank" rel="noopener noreferrer"><span>75K · stage 1</span><strong>Latent-MSE readout</strong><small>Source checkpoint for both image-loss fine-tunes</small></a>
+          <a href="https://huggingface.co/Aaypom/vjepa21-cosmos-ci-predicted-1frame-75k-drive-walk-mse-lpips-finetune-adapter/tree/main/checkpoints" target="_blank" rel="noopener noreferrer"><span>75K · stage 2</span><strong>RGB + AlexNet-LPIPS</strong><small>Best reported perceptual score</small></a>
+          <a href="https://huggingface.co/Aaypom/vjepa21-cosmos-ci-predicted-1frame-75k-jepawms-rgb-lpips-latent-mse-adapter/tree/main/checkpoints" target="_blank" rel="noopener noreferrer"><span>75K · stage 2</span><strong>RGB + VGG-LPIPS</strong><small>Separate continuation from latent-MSE weights</small></a>
+        </div>
+        <details class="more-checkpoints"><summary>Additional research checkpoints</summary><ul><li><a href="https://huggingface.co/Aaypom/vjepa21-cosmos-ci-predicted-1frame-75k-drive-walk-mse-high-lr-continue-adapter/tree/main/checkpoints" target="_blank" rel="noopener noreferrer">75K higher-LR continuation</a> — stopped early; not in the paper table.</li><li><a href="https://huggingface.co/Aaypom/vjepa21-cosmos-ci-predicted-1frame-10k-adapter/tree/main/checkpoints" target="_blank" rel="noopener noreferrer">10K L1/cosine readout</a> — preliminary study.</li><li><a href="https://huggingface.co/Aaypom/vjepa21-cosmos-ci-predicted-1frame-10k-image-loss-adapter/tree/main/checkpoints" target="_blank" rel="noopener noreferrer">10K image-loss readout</a> — preliminary study.</li></ul><p>The linear baseline's public checkpoint was not verified; its test metrics and implementation are documented in the repository.</p></details>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="shell footer-inner"><div><strong>SEE-JEPA</strong><p>Probing recoverable visual content in predicted V-JEPA latents.</p></div><div><p>Readouts are visual probes, not guarantees of a faithful future.</p><a href="https://github.com/aayush-2021003/SEE-JEPA" target="_blank" rel="noopener noreferrer">Repository</a><span aria-hidden="true"> · </span><a href="#top">Back to top</a></div></div></footer>
+  </body>
+</html>
